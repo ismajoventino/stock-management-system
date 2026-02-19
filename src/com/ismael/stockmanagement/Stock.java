@@ -1,10 +1,14 @@
 package com.ismael.stockmanagement;
 
 import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
 
 public class Stock {
 	
-	private ArrayList<Product> productList;
+	private List<Product> productList = new ArrayList<>();
+	
+	public Stock() {}
 	
 	public Stock(ArrayList<Product> productList) {
 		this.productList = productList;
@@ -16,60 +20,49 @@ public class Stock {
 	}
 	
 	void removeProduct(String productName) throws IllegalArgumentException{
-		for(Product p : productList) {
-			if(p.getProduct().equalsIgnoreCase(productName)) {
-				productList.remove(p);
-				return;
-			}
+		if(productList.removeIf(p -> p.getProduct().equalsIgnoreCase(productName))) {
+			return;
 		}
 		
 		throw new IllegalArgumentException("Product '" + productName + "' not found.");
 	}
 	
 	void updateQuantity(String productName, int quantity) throws InvalidNumberException, IllegalArgumentException{
-		
 		if(quantity <= 0) {
 			throw new InvalidNumberException("Enter a valid value!");
 		}
 		
-		for(Product p : productList) {
-			if(p.getProduct().equalsIgnoreCase(productName)) {
-				p.setStockQuantity(quantity);
-				return;
-			}
-		}
-		throw new IllegalArgumentException("Product '" + productName + "' not found.");
+		Product product = productList.stream()
+			.filter(p -> p.getProduct().equalsIgnoreCase(productName))
+			.findFirst()
+			.orElseThrow(() -> new IllegalArgumentException("Product '" + productName + "' not found."));
+			
+		product.setStockQuantity(quantity);
+		
 	}
 	
 	String listProducts() {
-		
-		String s = "";
-		for (Product p : productList) {
-			s += p.toString();
-		}
+		String s = productList.stream()
+			.map(Product::toString)
+			.collect(Collectors.joining());
 		
 		return s;
 	}
 	
 	String searchProduct(String productName) throws IllegalArgumentException{
-		for(Product p : productList) {
-			if(p.getProduct().equalsIgnoreCase(productName)) {
-				return p.toString();
-			}
-		}
+		String product = productList.stream()
+			.filter(p -> p.getProduct().equalsIgnoreCase(productName))
+			.findFirst()
+			.map(Product::toString)
+			.orElseThrow(() -> new IllegalArgumentException("Product '" + productName + "' not found."));
 		
-		throw new IllegalArgumentException("Product '" + productName + "' not found.");	
+		return product;
 	}
 	
 	double calculateStockValue() {
-		
-		double totalSum = 0;
-		
-		for(Product p : productList) {
-			totalSum  += (p.getPrice() * p.getStockQuantity());
-		}
-		
-		return totalSum;
+		return productList.stream()
+			.mapToDouble(p -> p.getPrice() * p.getStockQuantity())
+			.sum();
 	}
 
 }

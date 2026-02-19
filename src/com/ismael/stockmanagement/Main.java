@@ -1,6 +1,5 @@
 package com.ismael.stockmanagement;
 
-import java.util.ArrayList;
 import java.util.Scanner;
 
 public class Main {
@@ -9,9 +8,7 @@ public class Main {
 		
 		Scanner scan = new Scanner(System.in);
 		
-		ArrayList<Product> productList = new ArrayList<>();
-		
-		Stock stock = new Stock(productList);
+		Stock stock = new Stock();
 		
 		byte option = 0;
 		
